@@ -29,6 +29,10 @@
         <mat-icon>upload</mat-icon>
         <span>Import (CSV)</span>
       </button>
+      <button mat-menu-item (click)="exportPdf()" [disabled]="exportingPdf()">
+        <mat-icon>picture_as_pdf</mat-icon>
+        <span>{{ exportingPdf() ? 'PDF wird erstellt …' : 'Diese Liste (PDF)' }}</span>
+      </button>
     </mat-menu>
   </div>
 

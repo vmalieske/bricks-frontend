@@ -47,6 +47,7 @@ export class ProductsListComponent implements OnInit {
   loading = signal(true);
   error = signal<string | null>(null);
   updatingPrices = signal(false);
+  exportingPdf = signal(false);
 
   isWishlist = computed(() => this.#route.snapshot.data['status'] === 'wishlist');
   currentScope = computed<'owned' | 'wishlist'>(() => (this.isWishlist() ? 'wishlist' : 'owned'));
@@ -128,6 +129,22 @@ export class ProductsListComponent implements OnInit {
       error: () => {
         this.#snackBar.open('Import failed', 'OK', { duration: 5000 });
         input.value = '';
+      },
+    });
+  }
+
+  exportPdf() {
+    const scope = this.currentScope();
+    this.exportingPdf.set(true);
+
+    this.#backend.exportPdf(scope).subscribe({
+      next: (blob) => {
+        downloadBlob(blob, `bricks-${scope}.pdf`);
+        this.exportingPdf.set(false);
+      },
+      error: () => {
+        this.exportingPdf.set(false);
+        this.#snackBar.open('PDF export failed', 'OK', { duration: 5000 });
       },
     });
   }

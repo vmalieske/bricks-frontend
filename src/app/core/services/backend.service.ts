@@ -78,4 +78,8 @@ export class BackendService {
   getWishlistCount() {
     return this.api.get<{ count: number }>('/products/wishlist/count');
   }
+
+  exportPdf(scope: 'owned' | 'wishlist') {
+    return this.api.download(`/export/pdf/${scope}`);
+  }
 }
