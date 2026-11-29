@@ -29,6 +29,7 @@ import {
 } from '../../../core/models/product.types';
 import { NavigationHandlerService } from '../../../core/services/navigationHandler.service';
 import { environment } from '../../../../environments/environment';
+import { ProductCountService } from '../../../core/services/product-count.service';
 
 @Component({
   selector: 'app-product-form',
@@ -47,6 +48,7 @@ import { environment } from '../../../../environments/environment';
 export class ProductFormComponent implements OnInit, OnDestroy {
   #backend = inject(BackendService);
   #navigate = inject(NavigationHandlerService);
+  #productCount = inject(ProductCountService);
   #route = inject(ActivatedRoute);
 
   #sessionUploadedUrls = new Set<string>();
@@ -133,6 +135,7 @@ export class ProductFormComponent implements OnInit, OnDestroy {
               await firstValueFrom(this.#backend.createProduct(payload));
             }
             this.#sessionUploadedUrls.clear();
+            this.#productCount.refresh();
             this.#navigate.back();
             return;
           } catch (error) {

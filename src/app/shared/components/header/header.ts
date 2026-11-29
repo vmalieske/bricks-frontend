@@ -8,6 +8,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { NAVIGATION } from '../../../core/constants/routes';
 import { NavigationHandlerService } from '../../../core/services/navigationHandler.service';
+import { ProductCountService } from '../../../core/services/product-count.service';
 
 @Component({
   selector: 'app-header',
@@ -26,10 +27,21 @@ import { NavigationHandlerService } from '../../../core/services/navigationHandl
 })
 export class Header {
   #navigate = inject(NavigationHandlerService);
+  #productCount = inject(ProductCountService);
 
   navItems = [
-    { label: 'Sets', route: NAVIGATION.products(), icon: 'dashboard_customize' },
-    { label: 'Wunschliste', route: NAVIGATION.wishlist(), icon: 'favorite' },
+    {
+      label: 'Sets',
+      route: NAVIGATION.products(),
+      icon: 'dashboard_customize',
+      count: this.#productCount.ownedCount,
+    },
+    {
+      label: 'Wunschliste',
+      route: NAVIGATION.wishlist(),
+      icon: 'favorite',
+      count: this.#productCount.wishlistCount,
+    },
   ];
 
   navigateToHome() {

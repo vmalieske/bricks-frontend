@@ -5,10 +5,13 @@
   </div>
 
   <nav class="header__nav">
-    @for (item of navItems; track item.route) {
+    @for (item of navItems; track item.label) {
       <a mat-button [routerLink]="item.route" routerLinkActive="header__nav-item--active">
         <mat-icon>{{ item.icon }}</mat-icon>
-        {{ item.label }}
+        <span>{{ item.label }}</span>
+        @if (item.count()) {
+          <span class="header__count">{{ item.count() }}</span>
+        }
       </a>
     }
   </nav>

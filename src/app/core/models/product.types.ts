@@ -78,3 +78,10 @@ export interface ScrapeResult {
   price: { amount: number; currency: string } | null;
   shopUrl: string;
 }
+
+export interface ImportResult {
+  imported: number;
+  skipped: number;
+  failed: number;
+  errors: { row: number; message: string }[];
+}
