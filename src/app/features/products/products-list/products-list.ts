@@ -12,12 +12,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { BackendService } from '../../../core/services/backend.service';
 import { Product } from '../../../core/models/product.types';
 import { ProductCard } from '../components/product-card/product-card';
 import { NavigationHandlerService } from '../../../core/services/navigationHandler.service';
 import { downloadBlob } from '../../../core/utils/download';
+import { ProductCountService } from '../../../core/services/product-count.service';
 
 @Component({
   selector: 'app-products-list',
@@ -38,6 +40,8 @@ export class ProductsListComponent implements OnInit {
   #backend = inject(BackendService);
   #route = inject(ActivatedRoute);
   #navigate = inject(NavigationHandlerService);
+  #snackBar = inject(MatSnackBar);
+  #productCount = inject(ProductCountService);
 
   products = signal<Product[]>([]);
   loading = signal(true);
@@ -63,6 +67,7 @@ export class ProductsListComponent implements OnInit {
     this.#backend.deleteProduct(id).subscribe({
       next: () => {
         this.products.update((products) => products.filter((p) => p.id !== id));
+        this.#productCount.refresh();
       },
     });
   }
@@ -101,6 +106,29 @@ export class ProductsListComponent implements OnInit {
     this.#backend.exportCsv(scope).subscribe({
       next: (blob) => downloadBlob(blob, `bricks-${scope}.csv`),
       error: (error) => console.error('CSV export failed', error),
+    });
+  }
+
+  onCsvSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    this.#backend.importCsv(file).subscribe({
+      next: (result) => {
+        this.loadProducts();
+        this.#productCount.refresh();
+        this.#snackBar.open(
+          `${result.imported} imported, ${result.skipped} skipped, ${result.failed} failed`,
+          'OK',
+          { duration: 5000 },
+        );
+        input.value = '';
+      },
+      error: () => {
+        this.#snackBar.open('Import failed', 'OK', { duration: 5000 });
+        input.value = '';
+      },
     });
   }
 

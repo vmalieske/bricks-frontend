@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 
 import { ApiService } from './api.service';
-import { ProductImage, ScrapeResult, type Product } from '../models/product.types';
+import { ImportResult, ProductImage, ScrapeResult, type Product } from '../models/product.types';
 
 @Injectable({ providedIn: 'root' })
 export class BackendService {
@@ -63,5 +63,19 @@ export class BackendService {
   exportCsv(scope: 'all' | 'owned' | 'wishlist') {
     const path = scope === 'all' ? '/export/csv' : `/export/csv/${scope}`;
     return this.api.download(path);
+  }
+
+  importCsv(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.api.post<ImportResult>('/import/csv', formData);
+  }
+
+  getOwnedCount() {
+    return this.api.get<{ count: number }>('/products/owned/count');
+  }
+
+  getWishlistCount() {
+    return this.api.get<{ count: number }>('/products/wishlist/count');
   }
 }

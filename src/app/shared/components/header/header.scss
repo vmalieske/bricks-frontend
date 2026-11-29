@@ -12,6 +12,23 @@
     color: var(--mat-sys-on-primary) !important;
   }
 
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 0.4rem;
+    margin-left: 0.5rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.25);
+    color: var(--mat-sys-on-primary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
   &__logo {
     display: flex;
     align-items: center;
