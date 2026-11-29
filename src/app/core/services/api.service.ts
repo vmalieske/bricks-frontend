@@ -22,4 +22,8 @@ export class ApiService {
   delete<T>(path: string, body?: unknown) {
     return this.http.delete<T>(`${this.base}${path}`, { body });
   }
+
+  download(path: string) {
+    return this.http.get(`${this.base}${path}`, { responseType: 'blob' });
+  }
 }

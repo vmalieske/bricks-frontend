@@ -59,4 +59,9 @@ export class BackendService {
   updateProductPrice(id: string) {
     return this.api.post<Product>(`/products/${id}/update-price`, {});
   }
+
+  exportCsv(scope: 'all' | 'owned' | 'wishlist') {
+    const path = scope === 'all' ? '/export/csv' : `/export/csv/${scope}`;
+    return this.api.download(path);
+  }
 }

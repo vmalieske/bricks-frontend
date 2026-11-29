@@ -10,16 +10,25 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { BackendService } from '../../../core/services/backend.service';
 import { Product } from '../../../core/models/product.types';
 import { ProductCard } from '../components/product-card/product-card';
 import { NavigationHandlerService } from '../../../core/services/navigationHandler.service';
+import { downloadBlob } from '../../../core/utils/download';
 
 @Component({
   selector: 'app-products-list',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, ProductCard, RouterModule],
+  imports: [
+    MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
+    MatProgressSpinnerModule,
+    ProductCard,
+    RouterModule,
+  ],
   templateUrl: './products-list.html',
   styleUrl: './products-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +45,7 @@ export class ProductsListComponent implements OnInit {
   updatingPrices = signal(false);
 
   isWishlist = computed(() => this.#route.snapshot.data['status'] === 'wishlist');
+  currentScope = computed<'owned' | 'wishlist'>(() => (this.isWishlist() ? 'wishlist' : 'owned'));
 
   navigateToNewProduct() {
     this.#navigate.toNewProduct();
@@ -84,6 +94,13 @@ export class ProductsListComponent implements OnInit {
         this.error.set('Products could not be loaded!');
         this.loading.set(false);
       },
+    });
+  }
+
+  exportCsv(scope: 'all' | 'owned' | 'wishlist') {
+    this.#backend.exportCsv(scope).subscribe({
+      next: (blob) => downloadBlob(blob, `bricks-${scope}.csv`),
+      error: (error) => console.error('CSV export failed', error),
     });
   }
 
